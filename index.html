@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SlumberMin — Embedded AI Dev Tools</title>
+<link rel="icon" href="https://github.githubassets.com/favicons/favicon.svg">
+<style>
+  :root {
+    --bg: #0d1117;
+    --card-bg: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text-muted: #8b949e;
+    --accent: #58a6ff;
+    --purple: #bc8cff;
+    --green: #3fb950;
+    --orange: #d29922;
+    --badge-bg: #21262d;
+    --tag-bg: #1f6feb;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* ---- Header ---- */
+  .header {
+    text-align: center;
+    padding: 60px 20px 40px;
+    max-width: 700px;
+    width: 100%;
+  }
+  .header h1 {
+    font-size: 3rem;
+    font-weight: 800;
+    letter-spacing: -1px;
+    background: linear-gradient(135deg, #58a6ff, #bc8cff, #f778ba);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .header .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 20px auto;
+    width: 80%;
+  }
+  .header .desc {
+    color: var(--text-muted);
+    font-size: 1rem;
+    line-height: 1.6;
+    margin-bottom: 24px;
+  }
+  .header .desc em { font-style: normal; color: var(--text); }
+
+  /* ---- Badges ---- */
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .badge .label {
+    background: var(--badge-bg);
+    color: var(--text-muted);
+    padding: 4px 10px;
+    font-weight: 600;
+  }
+  .badge .value {
+    padding: 4px 10px;
+    color: var(--text);
+    font-weight: 600;
+  }
+  .badge .value.accent { background: var(--tag-bg); color: #fff; }
+  .badge .value.green  { background: #238636; color: #fff; }
+  .badge .value.orange { background: #9e6a03; color: #fff; }
+  .badge .value.purple { background: #6e40c9; color: #fff; }
+
+  /* ---- Trending ---- */
+  .trending {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: #fff;
+    border-radius: 8px;
+    padding: 10px 20px;
+    margin-bottom: 20px;
+  }
+  .trending .trophy { font-size: 1.6rem; }
+  .trending .t-text { text-align: left; }
+  .trending .t-text small { font-size: 0.7rem; color: #666; text-transform: uppercase; letter-spacing: 0.5px; }
+  .trending .t-text .rank { font-size: 1rem; color: #6e40c9; font-weight: 800; }
+
+  /* ---- Lang Switch ---- */
+  .lang-bar {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    margin-top: 12px;
+    font-size: 0.85rem;
+  }
+  .lang-bar a {
+    color: var(--accent);
+    text-decoration: none;
+    padding: 2px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .lang-bar a:hover { background: var(--badge-bg); }
+  .lang-bar a.active { color: #fff; background: var(--tag-bg); }
+  .lang-bar .sep { color: var(--border); padding: 2px 0; }
+
+  /* ---- Projects Grid ---- */
+  .projects {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 20px;
+    max-width: 780px;
+    width: 100%;
+    padding: 0 20px 60px;
+  }
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    transition: border-color .2s, transform .15s;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+  .card .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .card .card-header h2 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .card .card-header h2 a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .card .card-header h2 a:hover { text-decoration: underline; }
+  .card .card-header .chip {
+    font-size: 0.7rem;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-weight: 700;
+    color: #fff;
+    white-space: nowrap;
+  }
+  .card .card-desc {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    line-height: 1.55;
+  }
+  .card .card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .card .card-tags .tag {
+    font-size: 0.72rem;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--badge-bg);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+  .card .card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+    margin-top: auto;
+  }
+  .card .card-footer a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .card .card-footer a:hover { text-decoration: underline; }
+
+  /* ---- Footer ---- */
+  .footer {
+    text-align: center;
+    padding: 30px 20px;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    border-top: 1px solid var(--border);
+    width: 100%;
+  }
+  .footer a { color: var(--accent); text-decoration: none; }
+  .footer a:hover { text-decoration: underline; }
+
+  /* ---- i18n ---- */
+  [data-en] { display: none; }
+  body.en [data-zh] { display: none; }
+  body.en [data-en] { display: inline; }
+  body.en div[data-en], body.en p[data-en], body.en span[data-en-block] { display: block; }
+  body.en span[data-en] { display: inline; }
+</style>
+</head>
+<body>
+
+<!-- ========== HEADER ========== -->
+<div class="header">
+  <h1>SlumberMin</h1>
+  <div class="divider"></div>
+  <p class="desc">
+    <span data-zh>嵌入式开发 × AI 自动化 — 让 AI 直接参与硬件开发的全流程工具链</span>
+    <span data-en>Embedded Dev × AI Automation — Full-stack toolchains that let AI agents directly participate in hardware development</span>
+  </p>
+  <div class="badges">
+    <span class="badge"><span class="label">platform</span><span class="value">Windows · macOS · Linux</span></span>
+    <span class="badge"><span class="label">stack</span><span class="value accent">Makefile · GCC · SysConfig · CubeMX</span></span>
+    <span class="badge"><span class="label">projects</span><span class="value green">4</span></span>
+  </div>
+  <div class="lang-bar">
+    <a onclick="setLang('zh')" id="btn-zh" class="active">中文</a>
+    <span class="sep">|</span>
+    <a onclick="setLang('en')" id="btn-en">English</a>
+  </div>
+</div>
+
+<!-- ========== PROJECTS ========== -->
+<div class="projects">
+
+  <!-- nuedc-asset-library -->
+  <div class="card">
+    <div class="card-header">
+      <h2><a href="https://github.com/SlumberMin/nuedc-asset-library" target="_blank">📦 nuedc-asset-library</a></h2>
+      <span class="chip" style="background:#238636">⭐ Featured</span>
+    </div>
+    <div class="card-desc">
+      <span data-zh>全国大学生电子设计竞赛 · 控制+视觉 综合资产库。覆盖 STM32/MSPM0/TM4C 三平台驱动、控制算法、视觉方案、测试用例。1400+ 文件，开箱即用。</span>
+      <span data-en>NUEDC Control & Vision Asset Library. Drivers for STM32/MSPM0/TM4C, control algorithms, vision solutions, test cases. 1400+ files, ready to use.</span>
+    </div>
+    <div class="card-tags">
+      <span class="tag">STM32</span><span class="tag">MSPM0</span><span class="tag">TM4C</span><span class="tag">NUEDC</span><span class="tag">Robotics</span><span class="tag">Vision</span>
+    </div>
+    <div class="card-footer">
+      <span>1400+ files · MIT</span>
+      <a href="https://github.com/SlumberMin/nuedc-asset-library" target="_blank">GitHub →</a>
+    </div>
+  </div>
+
+  <!-- mspm0-dev -->
+  <div class="card">
+    <div class="card-header">
+      <h2><a href="https://github.com/SlumberMin/mspm0-dev" target="_blank">⚡ mspm0-dev</a></h2>
+      <span class="chip" style="background:#6e40c9">MSPM0</span>
+    </div>
+    <div class="card-desc">
+      <span data-zh>MSPM0G3507 开箱即用开发模板。Makefile 增量编译、SysConfig CLI 硬件配置、工具链自动检测。AI Agent 友好，src/ 下新建文件自动参与编译。</span>
+      <span data-en>MSPM0G3507 out-of-the-box dev template. Makefile incremental build, SysConfig CLI hardware config, auto-detect toolchain. AI Agent friendly — new files in src/ auto-compiled.</span>
+    </div>
+    <div class="card-tags">
+      <span class="tag">MSPM0G3507</span><span class="tag">Makefile</span><span class="tag">SysConfig</span><span class="tag">Cortex-M0+</span><span class="tag">AI Agent</span>
+    </div>
+    <div class="card-footer">
+      <span>752B firmware · MIT</span>
+      <a href="https://github.com/SlumberMin/mspm0-dev" target="_blank">GitHub →</a>
+    </div>
+  </div>
+
+  <!-- stm32-dev -->
+  <div class="card">
+    <div class="card-header">
+      <h2><a href="https://github.com/SlumberMin/stm32-dev" target="_blank">🔧 stm32-dev</a></h2>
+      <span class="chip" style="background:#1f6feb">STM32</span>
+    </div>
+    <div class="card-desc">
+      <span data-zh>STM32F103C8T6 开箱即用开发模板。Makefile 增量编译、HAL 精简编译（只编译用到的模块）、CubeMX .ioc 集成、一键烧录。</span>
+      <span data-en>STM32F103C8T6 out-of-the-box dev template. Makefile incremental build, HAL lean compile (only used modules), CubeMX .ioc integration, one-click flash.</span>
+    </div>
+    <div class="card-tags">
+      <span class="tag">STM32F103</span><span class="tag">Makefile</span><span class="tag">HAL</span><span class="tag">Cortex-M3</span><span class="tag">CubeMX</span><span class="tag">AI Agent</span>
+    </div>
+    <div class="card-footer">
+      <span>11.5KB firmware · MIT</span>
+      <a href="https://github.com/SlumberMin/stm32-dev" target="_blank">GitHub →</a>
+    </div>
+  </div>
+
+  <!-- ws63-sdk-dev-skill -->
+  <div class="card">
+    <div class="card-header">
+      <h2><a href="https://github.com/SlumberMin/ws63-sdk-dev-skill" target="_blank">📡 ws63-sdk-dev-skill</a></h2>
+      <span class="chip" style="background:#d29922">HiSilicon</span>
+    </div>
+    <div class="card-desc">
+      <span data-zh>华为海思 WS63 SDK 固件开发的 AI Agent Skill。覆盖 menuconfig、GPIO 驱动、编译烧录的完整工作流，适配 HiSpark WS63 开发板。</span>
+      <span data-en>AI Agent Skill for Huawei HiSilicon WS63 SDK firmware development. Covers menuconfig, GPIO drivers, build & flash workflows for HiSpark WS63 board.</span>
+    </div>
+    <div class="card-tags">
+      <span class="tag">WS63</span><span class="tag">HiSilicon</span><span class="tag">Hermes Agent</span><span class="tag">WiFi</span><span class="tag">IoT</span>
+    </div>
+    <div class="card-footer">
+      <span>Skill · MIT</span>
+      <a href="https://github.com/SlumberMin/ws63-sdk-dev-skill" target="_blank">GitHub →</a>
+    </div>
+  </div>
+
+</div>
+
+<!-- ========== FOOTER ========== -->
+<div class="footer">
+  <span data-zh>© 2026 SlumberMin · <a href="https://github.com/SlumberMin" target="_blank">GitHub</a></span>
+  <span data-en>© 2026 SlumberMin · <a href="https://github.com/SlumberMin" target="_blank">GitHub</a></span>
+</div>
+
+<script>
+function setLang(lang) {
+  document.body.classList.toggle('en', lang === 'en');
+  document.getElementById('btn-zh').classList.toggle('active', lang === 'zh');
+  document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+  localStorage.setItem('lang', lang);
+}
+// 默认中文，尊重用户上次选择
+const saved = localStorage.getItem('lang');
+if (saved === 'en') setLang('en');
+</script>
+</body>
+</html>
